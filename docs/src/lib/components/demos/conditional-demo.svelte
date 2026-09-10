@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Pane, PaneGroup, PaneResizer } from "paneforge";
+	import { Pane, PaneGroup, PaneResizer } from "paneforge-v2";
 	import DotsSixVertical from "phosphor-svelte/lib/DotsSixVertical";
 	import { Button } from "@svecodocs/kit";
 

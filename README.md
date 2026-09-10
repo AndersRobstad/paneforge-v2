@@ -1,12 +1,12 @@
 # PaneForge
 
-<!-- automd:badges license name="paneforge" color="green" github="svecosystem/paneforge" -->
+> **This is `paneforge-v2`, a maintained fork of [svecosystem/paneforge](https://github.com/svecosystem/paneforge).**
+> Upstream has been inactive since 2025-08 with fixes left unmerged, so this fork continues from paneforge 1.0.2
+> with the same API and MIT licence. Install `paneforge-v2` and import from `'paneforge-v2'`; nothing else changes.
+> Upstream credit and history are preserved — see [CHANGELOG.md](./packages/paneforge/CHANGELOG.md).
 
-[![npm version](https://flat.badgen.net/npm/v/paneforge?color=green)](https://npmjs.com/package/paneforge)
-[![npm downloads](https://flat.badgen.net/npm/dm/paneforge?color=green)](https://npmjs.com/package/paneforge)
-[![license](https://flat.badgen.net/github/license/svecosystem/paneforge?color=green)](https://github.com/svecosystem/paneforge/blob/main/LICENSE)
-
-<!-- /automd -->
+[![npm version](https://flat.badgen.net/npm/v/paneforge-v2?color=green)](https://npmjs.com/package/paneforge-v2)
+[![license](https://flat.badgen.net/github/license/AndersRobstad/paneforge-v2?color=green)](https://github.com/AndersRobstad/paneforge-v2/blob/main/LICENSE)
 
 [![](https://dcbadge.vercel.app/api/server/fdXy3Sk8Gq?style=flat)](https://discord.gg/fdXy3Sk8Gq)
 
@@ -25,7 +25,7 @@ PaneForge provides components that make it easy to create resizable panes in you
 ## Installation
 
 ```bash
-npm install paneforge
+npm install paneforge-v2
 ```
 
 ## Basic Usage
@@ -34,7 +34,7 @@ Here's a simple example of how to use Paneforge to create a horizontal pane grou
 
 ```svelte
 <script lang="ts">
-	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	import { PaneGroup, Pane, PaneResizer } from "paneforge-v2";
 </script>
 
 <PaneGroup direction="horizontal">

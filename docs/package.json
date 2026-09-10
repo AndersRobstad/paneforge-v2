@@ -20,7 +20,7 @@
 		"@sveltejs/vite-plugin-svelte": "^4.0.0",
 		"@tailwindcss/vite": "4.0.0-beta.6",
 		"mdsx": "^0.0.6",
-		"paneforge": "workspace:^",
+		"paneforge-v2": "workspace:^",
 		"phosphor-svelte": "^3.0.0",
 		"svelte": "^5.34.3",
 		"svelte-check": "^4.1.4",

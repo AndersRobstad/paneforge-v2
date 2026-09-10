@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	import { PaneGroup, Pane, PaneResizer } from "paneforge-v2";
 	import DotsSixVertical from "phosphor-svelte/lib/DotsSixVertical";
 
 	let innerWidth = $state(0);

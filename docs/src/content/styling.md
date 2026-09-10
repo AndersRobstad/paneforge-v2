@@ -12,7 +12,7 @@ If you're using a CSS framework like TailwindCSS or UnoCSS, you can simply pass 
 
 ```svelte
 <script lang="ts">
-	import { Pane } from "paneforge";
+	import { Pane } from "paneforge-v2";
 </script>
 
 <Pane class="h-12 w-full bg-blue-500 ">
@@ -88,7 +88,7 @@ If you prefer the class approach, you can simply apply your global classes to th
 
 ```svelte title="Button.svelte"
 <script lang="ts">
-	import { PaneGroup } from "paneforge";
+	import { PaneGroup } from "paneforge-v2";
 </script>
 
 <PaneGroup class="pane-group">Click me</PaneGroup>

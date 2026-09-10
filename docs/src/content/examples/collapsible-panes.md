@@ -25,7 +25,7 @@ Here's the high-level structure of the example above:
 
 ```svelte
 <script lang="ts">
-	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	import { PaneGroup, Pane, PaneResizer } from "paneforge-v2";
 
 	let paneOne: ReturnType<typeof Pane>;
 	let collapsed = $state(false);

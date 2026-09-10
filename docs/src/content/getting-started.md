@@ -18,7 +18,7 @@ Here's a simple example of how to use Paneforge to create a horizontal pane grou
 
 ```svelte
 <script lang="ts">
-	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	import { PaneGroup, Pane, PaneResizer } from "paneforge-v2";
 </script>
 
 <PaneGroup direction="horizontal">

@@ -23,7 +23,7 @@ Here's the high-level structure of the example above:
 
 ```svelte
 <script lang="ts">
-	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	import { PaneGroup, Pane, PaneResizer } from "paneforge-v2";
 
 	let showPaneOne = $state(true);
 	let showPaneThree = $state(true);

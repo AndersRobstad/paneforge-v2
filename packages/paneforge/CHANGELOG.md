@@ -1,4 +1,12 @@
-# paneforge
+# paneforge-v2
+
+## 2.0.0
+
+`paneforge-v2` is a fork of [`paneforge`](https://github.com/svecosystem/paneforge) 1.0.2, started because upstream has been inactive since 2025-08. The public API is unchanged: replace the import specifier `paneforge` with `paneforge-v2` and nothing else moves. Versions continue from here; the 1.x history below is upstream's.
+
+### Patch Changes
+
+- fix: Derive the pane storage key before debouncing so unmounting a pane group no longer warns `derived_inert` ([svecosystem/paneforge#92](https://github.com/svecosystem/paneforge/pull/92))
 
 ## 1.0.2
 

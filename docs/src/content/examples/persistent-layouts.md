@@ -24,7 +24,7 @@ Here's the high-level structure of the example above:
 
 ```svelte title="+page.svelte"
 <script lang="ts">
-	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	import { PaneGroup, Pane, PaneResizer } from "paneforge-v2";
 </script>
 
 <PaneGroup direction="horizontal" autoSaveId="someGroupId">
@@ -63,7 +63,7 @@ export const load: PageServerLoad = async (event) => {
 
 ```svelte
 <script lang="ts">
-	import { PaneGroup, Pane, PaneResizer } from "paneforge";
+	import { PaneGroup, Pane, PaneResizer } from "paneforge-v2";
 
 	let { data } = $props();
 

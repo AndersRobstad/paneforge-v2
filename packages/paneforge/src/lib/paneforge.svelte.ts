@@ -864,6 +864,10 @@ export class PaneState {
 		const { collapsedSize, collapsible, defaultSize, maxSize, minSize } =
 			this.declaredConstraints;
 		const available = this.group.availableSize;
+		const min = percentage(minSize, available);
+		const max = percentage(maxSize, available);
+		// Mixed units can cross as the group shrinks. Match resizePane's maximum
+		// precedence so keyboard movement and ARIA expose the same range.
 		return {
 			collapsedSize: percentage(collapsedSize, available),
 			collapsible,
@@ -871,8 +875,8 @@ export class PaneState {
 				!available && typeof defaultSize === "string"
 					? undefined
 					: percentage(defaultSize, available),
-			maxSize: percentage(maxSize, available),
-			minSize: percentage(minSize, available),
+			maxSize: max,
+			minSize: min !== undefined && max !== undefined ? Math.min(min, max) : min,
 		};
 	});
 

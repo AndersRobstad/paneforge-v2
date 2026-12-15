@@ -54,8 +54,8 @@ export default tseslint.config(
 			"docs/src/routes/api/demos.json/stackblitz-files.json",
 			"docs/src/routes/api/demos.json/demos.json",
 			".svelte-kit",
-			"packages/bits-ui/dist/**/*",
-			"packages/bits-ui/.svelte-kit/**/*",
+			"packages/paneforge/dist/**/*",
+			"packages/paneforge/.svelte-kit/**/*",
 			"tests/.svelte-kit/**/*",
 		],
 	}

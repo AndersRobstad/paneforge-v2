@@ -22,12 +22,12 @@ The direction of the panes in the group. If set to `'horizontal'`, the panes wil
 
 </PropField>
 
-<PropField name="keyboardResizeBy" type="number | null" default="null">
-The amount of space to add to the pane group when the keyboard resize event is triggered. If not provided, the default value is used.
+<PropField name="keyboardResizeBy" type="PaneSize | null" default="null">
+The step for each arrow key press. Use a number for a percentage or a pixel string such as `"4px"`.
 </PropField>
 
 <PropField name="onLayoutChange" type="(layout: number[]) => void | null" default="null">
-A callback that is called when the layout of the panes in the group changes. The layout is an array of numbers representing the size of each pane in pixels.
+A callback that is called when the layout of the panes in the group changes. The layout is an array of numbers representing the size of each pane as a percentage of available space, including panes sized in pixels.
 </PropField>
 
 <PropField name="storage" type="PaneGroupStorage">
@@ -54,10 +54,10 @@ Imperative API for the pane group. `bind` to this prop to get access to methods 
 
 <Collapsible title="methods">
 	<PropField name="getLayout" type="() => number[]">
-		Gets the layout of the pane group.
+		Gets the layout as percentages.
 	</PropField>
 	<PropField name="setLayout" type="(newLayout: number[]) => void">
-		Sets the layout of the pane group.
+		Sets the layout using percentages.
 	</PropField>
 	<PropField name="getId" type="() => string">
 		Gets the ID of the pane group.

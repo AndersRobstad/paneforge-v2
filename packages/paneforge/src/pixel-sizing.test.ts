@@ -151,3 +151,27 @@ it("reserves the pixel default before distributing explicit percentage defaults"
 	await resizeGroup(1250);
 	expect(pane.getSize()).toBe(6.4);
 });
+
+it.each(["first", "second"])(
+	"keeps separator bounds valid when the %s pane's minimum exceeds its maximum",
+	async (side) => {
+		const panel = { defaultSize: 35, minSize: "400px", maxSize: 55 } satisfies PaneProps;
+		const { getByRole } = render(PaneGroupTest, {
+			group: { direction: "horizontal" },
+			first: side === "first" ? panel : {},
+			second: side === "second" ? panel : {},
+		});
+		const handle = getByRole("separator");
+		await resizeGroup(600);
+		const locked = side === "first" ? "55" : "45";
+		expect(handle.getAttribute("aria-valuemin")).toBe(locked);
+		expect(handle.getAttribute("aria-valuemax")).toBe(locked);
+		expect(handle.getAttribute("aria-valuenow")).toBe(locked);
+
+		await resizeGroup(1000);
+		expect(handle.getAttribute("aria-valuemin")).toBe(side === "first" ? "40" : "45");
+		expect(handle.getAttribute("aria-valuemax")).toBe(side === "first" ? "55" : "60");
+		await fireEvent.keyDown(handle, { key: side === "first" ? "Home" : "End" });
+		expect(handle.getAttribute("aria-valuenow")).toBe(side === "first" ? "40" : "60");
+	}
+);

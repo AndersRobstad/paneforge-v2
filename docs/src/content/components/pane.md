@@ -10,26 +10,40 @@ section: Components
 
 The `Pane` component is used to create an individual pane within a `PaneGroup`.
 
+## Sizing
+
+A number such as `25` means 25% of the space available to panes. Use a string such as `"84px"` for pixels. The exported `PaneSize` type accepts both forms.
+
+```svelte
+<PaneGroup direction="horizontal" keyboardResizeBy="4px">
+	<Pane defaultSize="84px" minSize="56px" maxSize="84px">Navigation</Pane>
+	<PaneResizer />
+	<Pane>Content</Pane>
+</PaneGroup>
+```
+
+A pane with a pixel default keeps its current width or height when the group resizes, including after a drag or a saved layout restore. Leave a pane without a default to fill the remaining space. A percentage default with pixel bounds stays proportional within those bounds. Handles and gaps are excluded from the available space.
+
 ## Props
 
-<PropField name="collapsedSize" type="number">
-The size of the pane when it is in a collapsed state in percentage of the group's size.
+<PropField name="collapsedSize" type="PaneSize">
+The size of the pane when it is in a collapsed state in percent or pixels.
 </PropField>
 
 <PropField name="collapsible" type="boolean">
 Whether the pane can be collapsed.
 </PropField>
 
-<PropField name="defaultSize" type="number">
-The default size of the pane in percentage of the group's size.
+<PropField name="defaultSize" type="PaneSize">
+The default size of the pane in percent or pixels.
 </PropField>
 
-<PropField name="maxSize" type="number" default="100">
-The maximum size of the pane in percentage of the group's size.
+<PropField name="maxSize" type="PaneSize" default="100">
+The maximum size of the pane in percent or pixels.
 </PropField>
 
-<PropField name="minSize" type="number" default="0">
-The minimum size of the pane in percentage of the group's size.
+<PropField name="minSize" type="PaneSize" default="0">
+The minimum size of the pane in percent or pixels.
 </PropField>
 
 <PropField name="order" type="number">
@@ -45,7 +59,7 @@ A callback that is called when the pane is expanded.
 </PropField>
 
 <PropField name="onResize" type="(size: number, prevSize: number | undefined) => void">
-A callback that is called when the pane is resized.
+Reports the current and previous sizes as percentages, even for panes sized in pixels.
 </PropField>
 
 <PropField name="ref" type="HTMLElement | null">
@@ -69,7 +83,7 @@ Imperative API for the pane group. `bind` to this prop to get access to methods 
 		Gets the ID of the pane.
 	</PropField>
 	<PropField name="getSize" type="() => number">
-		Gets the size of the pane.
+		Gets the size of the pane as a percentage.
 	</PropField>
 	<PropField name="isCollapsed" type="() => boolean">
 		Checks if the pane is collapsed.
@@ -77,8 +91,8 @@ Imperative API for the pane group. `bind` to this prop to get access to methods 
 	<PropField name="isExpanded" type="() => boolean">
 		Checks if the pane is expanded.
 	</PropField>
-	<PropField name="resize" type="(size: number) => void">
-		Resize the pane to the specified size.
+	<PropField name="resize" type="(size: PaneSize) => void">
+		Resize the pane to a percentage or pixel length, for example `pane.resize("72px")`.
 	</PropField>
 </Collapsible>
 </PropField>

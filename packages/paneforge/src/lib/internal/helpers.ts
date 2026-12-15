@@ -132,7 +132,7 @@ export function findPaneDataIndex(panesArray: readonly PaneState[], pane: PaneSt
 export function callPaneCallbacks(
 	panesArray: PaneState[],
 	layout: number[],
-	paneIdToLastNotifiedSizeMap: Record<string, number>
+	lastNotified: Map<string, { size: number; collapsed: boolean }>
 ) {
 	for (let index = 0; index < layout.length; index++) {
 		const size = layout[index];
@@ -141,31 +141,17 @@ export function callPaneCallbacks(
 
 		const { collapsedSize = 0, collapsible } = paneData.constraints;
 
-		const lastNotifiedSize = paneIdToLastNotifiedSizeMap[paneData.opts.id.current];
-		// invert the logic from below
-		if (!(lastNotifiedSize == null || size !== lastNotifiedSize)) continue;
-		paneIdToLastNotifiedSizeMap[paneData.opts.id.current] = size;
-
+		const id = paneData.opts.id.current;
+		const previous = lastNotified.get(id);
+		// A pixel collapse target changes percentage as the group resizes.
+		const collapsed = size === collapsedSize;
+		lastNotified.set(id, { size, collapsed });
 		const { onCollapse, onExpand, onResize } = paneData.callbacks;
 
-		onResize?.(size, lastNotifiedSize);
-
-		if (collapsible && (onCollapse || onExpand)) {
-			if (
-				onExpand &&
-				(lastNotifiedSize == null || lastNotifiedSize === collapsedSize) &&
-				size !== collapsedSize
-			) {
-				onExpand();
-			}
-
-			if (
-				onCollapse &&
-				(lastNotifiedSize == null || lastNotifiedSize !== collapsedSize) &&
-				size === collapsedSize
-			) {
-				onCollapse();
-			}
+		if (size !== previous?.size) onResize?.(size, previous?.size);
+		if (collapsible && collapsed !== previous?.collapsed) {
+			if (collapsed) onCollapse?.();
+			else onExpand?.();
 		}
 	}
 }
@@ -307,6 +293,7 @@ export function getResizeHandleElement(id: string, domContext: DOMContext): HTML
 }
 
 interface GetDragOffsetPercentageOpts {
+	availableSize?: number;
 	event: ResizeEvent;
 	dragHandleId: string;
 	dir: Direction;
@@ -315,6 +302,7 @@ interface GetDragOffsetPercentageOpts {
 }
 
 export function getDragOffsetPercentage({
+	availableSize,
 	event,
 	dragHandleId,
 	dir,
@@ -337,7 +325,7 @@ export function getDragOffsetPercentage({
 	assert(groupElement);
 
 	const groupRect = groupElement.getBoundingClientRect();
-	const groupSizeInPixels = isHorizontal ? groupRect.width : groupRect.height;
+	const groupSizeInPixels = availableSize || (isHorizontal ? groupRect.width : groupRect.height);
 
 	const offsetPixels = cursorPosition - initialCursorPosition;
 	const offsetPercentage = (offsetPixels / groupSizeInPixels) * 100;
@@ -346,6 +334,7 @@ export function getDragOffsetPercentage({
 }
 
 interface GetDeltaPercentageOpts {
+	availableSize?: number;
 	event: ResizeEvent;
 	dragHandleId: string;
 	dir: Direction;
@@ -356,6 +345,7 @@ interface GetDeltaPercentageOpts {
 
 // https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/movementX
 export function getDeltaPercentage({
+	availableSize,
 	event,
 	dragHandleId,
 	dir,
@@ -402,6 +392,7 @@ export function getDeltaPercentage({
 		if (initialDragState == null) return 0;
 
 		return getDragOffsetPercentage({
+			availableSize,
 			event,
 			dragHandleId,
 			dir,

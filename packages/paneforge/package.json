@@ -15,7 +15,7 @@
 		"build": "pnpm package",
 		"dev": "pnpm watch",
 		"package": "svelte-kit sync && svelte-package && publint",
-		"test": "npm run test:integration && npm run test:unit",
+		"test": "vitest run",
 		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"test:unit": "vitest",
 		"watch": "svelte-package --watch"
@@ -51,7 +51,7 @@
 		"tslib": "^2.4.1",
 		"typescript": "^5.8.3",
 		"vite": "^5.0.3",
-		"vitest": "^1.5.1"
+		"vitest": "^3.2.7"
 	},
 	"svelte": "./dist/index.js",
 	"types": "./dist/index.d.ts",

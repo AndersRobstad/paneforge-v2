@@ -40,11 +40,14 @@ export type WithChild<
 
 export type PaneForgePrimitiveDivAttributes = Primitive<HTMLAttributes<HTMLDivElement>>;
 
+/** Numbers are percentages of the available pane space. */
+export type PaneSize = number | `${number}px`;
+
 export type PanePropsWithoutHTML = WithChild<{
 	/**
 	 * The size of the pane when it is in a collapsed state.
 	 */
-	collapsedSize?: number;
+	collapsedSize?: PaneSize;
 
 	/**
 	 * Whether the pane can be collapsed.
@@ -54,23 +57,23 @@ export type PanePropsWithoutHTML = WithChild<{
 	collapsible?: boolean;
 
 	/**
-	 * The default size of the pane in percentage.
+	 * The default size of the pane as a percentage or pixel length.
 	 */
-	defaultSize?: number;
+	defaultSize?: PaneSize;
 
 	/**
-	 * The maximum size of the pane in percentage of the group's size.
+	 * The maximum size of the pane as a percentage or pixel length.
 	 *
 	 * @defaultValue `100`
 	 */
-	maxSize?: number;
+	maxSize?: PaneSize;
 
 	/**
-	 * The minimum size of the pane in percentage of the group's size.
+	 * The minimum size of the pane as a percentage or pixel length.
 	 *
 	 * @defaultValue `0`
 	 */
-	minSize?: number;
+	minSize?: PaneSize;
 
 	/**
 	 * The order of the pane in the group.
@@ -114,7 +117,7 @@ export type PaneGroupPropsWithoutHTML = WithChild<{
 	 * The amount of space to add to the pane group when the keyboard
 	 * resize event is triggered.
 	 */
-	keyboardResizeBy?: number | null;
+	keyboardResizeBy?: PaneSize | null;
 
 	/**
 	 * A callback called when the layout of the panes within the group changes.
@@ -166,7 +169,7 @@ export type PaneAPI = {
 	/** Check if the pane is expanded */
 	isExpanded: () => boolean;
 	/** Resize the pane to the specified size */
-	resize: (size: number) => void;
+	resize: (size: PaneSize) => void;
 };
 
 export type PaneGroupAPI = {

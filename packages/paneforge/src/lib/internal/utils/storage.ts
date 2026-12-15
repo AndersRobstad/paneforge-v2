@@ -4,6 +4,7 @@ import type { PaneState } from "$lib/paneforge.svelte.js";
 export interface PaneConfigState {
 	expandToSizes: { [paneId: string]: number };
 	layout: number[];
+	availableSize?: number;
 }
 
 export interface SerializedPaneGroupState {
@@ -49,8 +50,8 @@ function getPaneKey(panes: PaneState[]): string {
 	const sortedPaneIds = panes
 		.map((pane) => {
 			return pane.opts.order.current
-				? `${pane.opts.order.current}:${JSON.stringify(pane.constraints)}`
-				: JSON.stringify(pane.constraints);
+				? `${pane.opts.order.current}:${JSON.stringify(pane.declaredConstraints)}`
+				: JSON.stringify(pane.declaredConstraints);
 		})
 		.sort()
 		.join(",");
@@ -101,13 +102,15 @@ export function savePaneGroupState(
 	paneKey: string,
 	paneSizesBeforeCollapse: Map<string, number>,
 	sizes: number[],
-	storage: PaneGroupStorage
+	storage: PaneGroupStorage,
+	availableSize?: number
 ): void {
 	const paneGroupKey = getPaneGroupKey(autoSaveId);
 	const state = loadSerializedPaneGroupState(autoSaveId, storage) || {};
 	state[paneKey] = {
 		expandToSizes: Object.fromEntries(paneSizesBeforeCollapse.entries()),
 		layout: sizes,
+		availableSize,
 	};
 
 	try {
@@ -153,12 +156,14 @@ export function updateStorageValues({
 	storage,
 	panesArray,
 	paneSizeBeforeCollapse,
+	availableSize,
 }: {
 	autoSaveId: string;
 	layout: number[];
 	storage: PaneGroupStorage;
 	panesArray: PaneState[];
 	paneSizeBeforeCollapse: Map<string, number>;
+	availableSize?: number;
 }) {
 	// If this pane has been configured to persist sizing
 	// information, save sizes to local storage.
@@ -177,10 +182,17 @@ export function updateStorageValues({
 	// run the risk of saving an incorrect combination of mutable and immutable
 	// values to state. The pane key has to be derived here rather than inside the
 	// debounced call: copying the array only copies the references, and each
-	// pane's `constraints` is a `$derived`, so reading it once the timer fires
+	// pane's `declaredConstraints` is a `$derived`, so reading it once the timer fires
 	// reads reactive state that may already have been torn down.
 	const paneKey = getPaneKey(panesArray);
 
 	const clonedPaneSizesBeforeCollapse = new Map(paneSizeBeforeCollapse);
-	debouncedSave(autoSaveId, paneKey, clonedPaneSizesBeforeCollapse, layout, storage);
+	debouncedSave(
+		autoSaveId,
+		paneKey,
+		clonedPaneSizesBeforeCollapse,
+		layout,
+		storage,
+		availableSize
+	);
 }

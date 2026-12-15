@@ -7,6 +7,9 @@ import {
 	attachRef,
 	DOMContext,
 } from "svelte-toolbelt";
+import { PRECISION } from "./internal/constants.js";
+import type { PaneSize } from "./components/types.js";
+import { measurePanes, percentage, reflowLayout } from "./internal/utils/size.js";
 import { onMount, untrack } from "svelte";
 import { Context, watch } from "runed";
 import {
@@ -79,7 +82,7 @@ interface PaneGroupStateOpts
 		ReadableBoxedValues<{
 			autoSaveId: string | null;
 			direction: Direction;
-			keyboardResizeBy: number | null;
+			keyboardResizeBy: PaneSize | null;
 			onLayout: (layout: number[]) => void | null;
 			storage: PaneGroupStorage;
 		}> {}
@@ -96,23 +99,61 @@ export class PaneGroupState {
 	layout = $state.raw<number[]>([]);
 	panesArray = $state.raw<PaneState[]>([]);
 	panesArrayChanged = $state<boolean>(false);
-	paneIdToLastNotifiedSizeMap = $state<Record<string, number>>({});
+	readonly lastNotified = new Map<string, { size: number; collapsed: boolean }>();
 	paneSizeBeforeCollapseMap = new Map<string, number>();
 	prevDelta = 0;
+	availableSize = $state(0);
+	#layoutSize = 0;
+	#usesPixels = $derived.by(
+		() =>
+			typeof this.opts.keyboardResizeBy.current === "string" ||
+			this.panesArray.some((pane) =>
+				Object.values(pane.declaredConstraints).some((value) => typeof value === "string")
+			)
+	);
 
 	constructor(opts: PaneGroupStateOpts) {
 		this.opts = opts;
 		this.attachment = attachRef(this.opts.ref);
 		this.domContext = new DOMContext(this.opts.ref);
 
-		watch([() => this.opts.id.current, () => this.layout, () => this.panesArray], () => {
-			return updateResizeHandleAriaValues({
-				groupId: this.opts.id.current,
-				layout: this.layout,
-				panesArray: this.panesArray,
-				domContext: this.domContext,
-			});
+		$effect(() => {
+			if (!this.#usesPixels) {
+				this.availableSize = 0;
+				return;
+			}
+			const panes = this.panesArray;
+			const direction = this.opts.direction.current;
+			const measure = () => {
+				const size = measurePanes(panes, direction);
+				// A hidden group keeps its last layout until it is measurable again.
+				if (size > 0) this.availableSize = size;
+			};
+			measure();
+			const observer = new ResizeObserver(measure);
+			for (const pane of panes) {
+				const node = pane.opts.ref.current;
+				if (node) observer.observe(node);
+			}
+			return () => observer.disconnect();
 		});
+
+		watch(
+			[
+				() => this.opts.id.current,
+				() => this.layout,
+				() => this.panesArray,
+				() => this.availableSize,
+			],
+			() => {
+				return updateResizeHandleAriaValues({
+					groupId: this.opts.id.current,
+					layout: this.layout,
+					panesArray: this.panesArray,
+					domContext: this.domContext,
+				});
+			}
+		);
 
 		$effect(() => {
 			return untrack(() => {
@@ -134,55 +175,58 @@ export class PaneGroupState {
 					storage: this.opts.storage.current,
 					panesArray: this.panesArray,
 					paneSizeBeforeCollapse: this.paneSizeBeforeCollapseMap,
+					availableSize: this.availableSize || undefined,
 				});
 			}
 		);
 
-		watch(
-			() => this.panesArrayChanged,
-			() => {
-				if (!this.panesArrayChanged) return;
+		watch([() => this.panesArrayChanged, () => this.availableSize], () => {
+			const available = this.availableSize;
+			if (this.#usesPixels && !available) return;
+			if (!this.panesArrayChanged && available === this.#layoutSize) return;
+			const prevLayout = this.layout;
+			let unsafeLayout: number[];
+			let from = this.#layoutSize;
+
+			if (this.panesArrayChanged) {
 				this.panesArrayChanged = false;
-				// const autoSaveId = this.opts.autoSaveId.current;
-				// const storage = this.opts.storage.current;
-				const prevLayout = this.layout;
-				// const paneDataArray = this.panesArray;
-
-				let unsafeLayout: number[] | null = null;
-
-				if (this.opts.autoSaveId.current) {
-					const state = loadPaneGroupState(
-						this.opts.autoSaveId.current,
-						this.panesArray,
-						this.opts.storage.current
-					);
-					if (state) {
-						this.paneSizeBeforeCollapseMap = new Map(
-							Object.entries(state.expandToSizes)
-						);
-						unsafeLayout = state.layout;
-					}
+				const id = this.opts.autoSaveId.current;
+				const saved = id
+					? loadPaneGroupState(id, this.panesArray, this.opts.storage.current)
+					: null;
+				if (saved) {
+					this.paneSizeBeforeCollapseMap = new Map(Object.entries(saved.expandToSizes));
 				}
-
-				if (unsafeLayout == null) {
-					unsafeLayout = getUnsafeDefaultLayout({
-						panesArray: this.panesArray,
-					});
-				}
-
-				const nextLayout = validatePaneGroupLayout({
-					layout: unsafeLayout,
-					paneConstraints: this.panesArray.map((paneData) => paneData.constraints),
-				});
-
-				if (areArraysEqual(prevLayout, nextLayout)) return;
-
-				this.layout = nextLayout;
-				this.opts.onLayout.current?.(nextLayout);
-
-				callPaneCallbacks(this.panesArray, nextLayout, this.paneIdToLastNotifiedSizeMap);
+				unsafeLayout =
+					saved?.layout ?? getUnsafeDefaultLayout({ panesArray: this.panesArray });
+				from = saved?.availableSize ?? available;
+			} else {
+				unsafeLayout = prevLayout;
 			}
-		);
+
+			if (from && available) {
+				unsafeLayout = reflowLayout(
+					unsafeLayout,
+					this.panesArray,
+					from,
+					available,
+					this.paneSizeBeforeCollapseMap
+				);
+			}
+			this.#layoutSize = available;
+
+			const nextLayout = validatePaneGroupLayout({
+				layout: unsafeLayout,
+				paneConstraints: this.panesArray.map((paneData) => paneData.constraints),
+			});
+
+			if (areArraysEqual(prevLayout, nextLayout)) return;
+
+			this.layout = nextLayout;
+			this.opts.onLayout.current?.(nextLayout);
+
+			callPaneCallbacks(this.panesArray, nextLayout, this.lastNotified);
+		});
 	}
 
 	setLayout = (newLayout: number[]) => {
@@ -215,7 +259,11 @@ export class PaneGroupState {
 				dragHandleId,
 				dir: direction,
 				initialDragState: dragState,
-				keyboardResizeBy,
+				keyboardResizeBy:
+					keyboardResizeBy === null
+						? null
+						: percentage(keyboardResizeBy, this.availableSize),
+				availableSize: this.availableSize,
 				domContext: this.domContext,
 			});
 			if (delta === 0) return;
@@ -268,7 +316,7 @@ export class PaneGroupState {
 			if (layoutChanged) {
 				this.setLayout(nextLayout);
 				this.opts.onLayout.current?.(nextLayout);
-				callPaneCallbacks(paneDataArray, nextLayout, this.paneIdToLastNotifiedSizeMap);
+				callPaneCallbacks(paneDataArray, nextLayout, this.lastNotified);
 			}
 		};
 	};
@@ -301,7 +349,7 @@ export class PaneGroupState {
 
 		this.opts.onLayout.current?.(nextLayout);
 
-		callPaneCallbacks(panesArray, nextLayout, this.paneIdToLastNotifiedSizeMap);
+		callPaneCallbacks(panesArray, nextLayout, this.lastNotified);
 	};
 
 	startDragging = (dragHandleId: string, e: ResizeEvent) => {
@@ -378,7 +426,7 @@ export class PaneGroupState {
 
 		this.opts.onLayout.current?.(nextLayout);
 
-		callPaneCallbacks(paneDataArray, nextLayout, this.paneIdToLastNotifiedSizeMap);
+		callPaneCallbacks(paneDataArray, nextLayout, this.lastNotified);
 	};
 
 	collapsePane = (pane: PaneState) => {
@@ -418,7 +466,7 @@ export class PaneGroupState {
 		this.layout = nextLayout;
 		this.opts.onLayout.current?.(nextLayout);
 
-		callPaneCallbacks(paneDataArray, nextLayout, this.paneIdToLastNotifiedSizeMap);
+		callPaneCallbacks(paneDataArray, nextLayout, this.lastNotified);
 	};
 
 	getPaneSize = (pane: PaneState) => {
@@ -432,6 +480,7 @@ export class PaneGroupState {
 
 		const paneIndex = findPaneDataIndex(paneDataArray, pane);
 		return computePaneFlexBoxStyle({
+			precision: this.#usesPixels ? PRECISION : undefined,
 			defaultSize,
 			dragState,
 			layout,
@@ -475,7 +524,7 @@ export class PaneGroupState {
 			if (index < 0) return;
 			paneDataArray.splice(index, 1);
 			this.panesArray = paneDataArray;
-			delete this.paneIdToLastNotifiedSizeMap[pane.opts.id.current];
+			this.lastNotified.delete(pane.opts.id.current);
 			this.panesArrayChanged = true;
 		};
 	};
@@ -775,11 +824,11 @@ export class PaneResizerState {
 interface PaneStateOpts
 	extends WithRefProps,
 		ReadableBoxedValues<{
-			collapsedSize: number | undefined;
+			collapsedSize: PaneSize | undefined;
 			collapsible: boolean | undefined;
-			defaultSize: number | undefined;
-			maxSize: number | undefined;
-			minSize: number | undefined;
+			defaultSize: PaneSize | undefined;
+			maxSize: PaneSize | undefined;
+			minSize: PaneSize | undefined;
 			order: number | undefined;
 			onCollapse: PaneOnCollapse;
 			onExpand: PaneOnExpand;
@@ -803,13 +852,29 @@ export class PaneState {
 		onResize: this.opts.onResize.current,
 	}));
 
-	readonly constraints = $derived.by(() => ({
+	readonly declaredConstraints = $derived.by(() => ({
 		collapsedSize: this.opts.collapsedSize.current,
 		collapsible: this.opts.collapsible.current,
 		defaultSize: this.opts.defaultSize.current,
 		maxSize: this.opts.maxSize.current,
 		minSize: this.opts.minSize.current,
 	}));
+
+	readonly constraints = $derived.by(() => {
+		const { collapsedSize, collapsible, defaultSize, maxSize, minSize } =
+			this.declaredConstraints;
+		const available = this.group.availableSize;
+		return {
+			collapsedSize: percentage(collapsedSize, available),
+			collapsible,
+			defaultSize:
+				!available && typeof defaultSize === "string"
+					? undefined
+					: percentage(defaultSize, available),
+			maxSize: percentage(maxSize, available),
+			minSize: percentage(minSize, available),
+		};
+	});
 
 	#handleTransition = (state: PaneTransitionState) => {
 		this.#paneTransitionState = state;
@@ -852,7 +917,14 @@ export class PaneState {
 		getSize: () => this.group.getPaneSize(this),
 		isCollapsed: () => this.group.isPaneCollapsed(this),
 		isExpanded: () => this.group.isPaneExpanded(this),
-		resize: (size: number) => this.group.resizePane(this, size),
+		resize: (size: PaneSize) => {
+			if (typeof size === "number") return this.group.resizePane(this, size);
+			const available = measurePanes(
+				this.group.panesArray,
+				this.group.opts.direction.current
+			);
+			if (available) this.group.resizePane(this, percentage(size, available));
+		},
 		getId: () => this.opts.id.current,
 	};
 
@@ -867,7 +939,7 @@ export class PaneState {
 		});
 
 		watch(
-			() => $state.snapshot(this.constraints),
+			() => $state.snapshot(this.declaredConstraints),
 			() => {
 				this.group.panesArrayChanged = true;
 			}
@@ -887,7 +959,7 @@ export class PaneState {
 		() =>
 			({
 				id: this.opts.id.current,
-				style: this.group.getPaneStyle(this, this.opts.defaultSize.current),
+				style: this.group.getPaneStyle(this, this.constraints.defaultSize),
 				"data-pane": "",
 				"data-pane-id": this.opts.id.current,
 				"data-pane-group-id": this.group.opts.id.current,

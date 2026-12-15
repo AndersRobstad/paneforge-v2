@@ -39,6 +39,9 @@ jobs:
             - name: Run svelte-check
               run: pnpm check
 
+            - name: Test pane sizing
+              run: pnpm --filter paneforge-v2 test
+
     Lint:
         runs-on: macos-latest
         name: Lint

@@ -1,5 +1,15 @@
 # paneforge-v2
 
+## 2.1.0
+
+### Minor Changes
+
+- Support explicit pixel lengths for pane sizes, resize commands and keyboard steps. Numeric sizes and layout callbacks continue to use percentages. ([#1](https://github.com/AndersRobstad/paneforge-v2/pull/1))
+
+### Patch Changes
+
+- Keep the separator's accessible range consistent with the rendered layout when a pixel minimum exceeds a percentage maximum. ([#2](https://github.com/AndersRobstad/paneforge-v2/pull/2))
+
 ## 2.0.0
 
 `paneforge-v2` is a fork of [`paneforge`](https://github.com/svecosystem/paneforge) 1.0.2, started because upstream has been inactive since 2025-08. The public API is unchanged: replace the import specifier `paneforge` with `paneforge-v2` and nothing else moves. Versions continue from here; the 1.x history below is upstream's.

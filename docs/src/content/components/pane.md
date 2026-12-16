@@ -24,6 +24,8 @@ A number such as `25` means 25% of the space available to panes. Use a string su
 
 A pane with a pixel default keeps its current width or height when the group resizes, including after a drag or a saved layout restore. Leave a pane without a default to fill the remaining space. A percentage default with pixel bounds stays proportional within those bounds. Handles and gaps are excluded from the available space.
 
+When the minimum exceeds the maximum, the maximum wins. With `minSize="400px"` and `maxSize={55}`, a pane takes 330px when the available space is 600px. When the available space grows to 1000px, you can resize the pane from 400px to 550px.
+
 ## Props
 
 <PropField name="collapsedSize" type="PaneSize">

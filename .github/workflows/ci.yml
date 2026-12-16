@@ -24,7 +24,7 @@ concurrency:
 jobs:
     Check:
         name: Run svelte-check
-        runs-on: macos-latest
+        runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
             - uses: pnpm/action-setup@v4
@@ -43,7 +43,7 @@ jobs:
               run: pnpm --filter paneforge-v2 test
 
     Lint:
-        runs-on: macos-latest
+        runs-on: ubuntu-latest
         name: Lint
         steps:
             - uses: actions/checkout@v4

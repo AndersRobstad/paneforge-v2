@@ -22,14 +22,20 @@ export function calculateAriaValues({
 
 	// A pane's effective min/max sizes also need to account for other pane's sizes.
 	for (let i = 0; i < panesArray.length; i++) {
-		const constraints = panesArray[i].constraints;
-		const { maxSize = 100, minSize = 0 } = constraints;
+		const {
+			collapsible,
+			collapsedSize = 0,
+			maxSize = 100,
+			minSize = 0,
+		} = panesArray[i].constraints;
+		// The separator can reach the collapsed size on either side of the handle.
+		const minimum = collapsible ? Math.min(collapsedSize, minSize) : minSize;
 
 		if (i === firstIndex) {
-			currentMinSize = minSize;
+			currentMinSize = minimum;
 			currentMaxSize = maxSize;
 		} else {
-			totalMinSize += minSize;
+			totalMinSize += minimum;
 			totalMaxSize += maxSize;
 		}
 	}

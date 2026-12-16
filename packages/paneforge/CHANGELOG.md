@@ -1,5 +1,11 @@
 # paneforge-v2
 
+## 2.1.1
+
+### Patch Changes
+
+- Include collapsed pane sizes in the separator's accessible range on either side of the handle. ([#6](https://github.com/AndersRobstad/paneforge-v2/pull/6))
+
 ## 2.1.0
 
 ### Minor Changes

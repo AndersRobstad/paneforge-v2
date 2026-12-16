@@ -153,6 +153,43 @@ it("reserves the pixel default before distributing explicit percentage defaults"
 });
 
 it.each(["first", "second"])(
+	"includes the %s pane's collapsed size in the separator range",
+	async (side) => {
+		const panel = {
+			collapsible: true,
+			collapsedSize: "48px",
+			defaultSize: "88px",
+			minSize: "88px",
+			maxSize: "88px",
+		} satisfies PaneProps;
+		const first = side === "first";
+		const { getByRole } = render(PaneGroupTest, {
+			group: { direction: "horizontal" },
+			first: first ? panel : {},
+			second: first ? {} : panel,
+		});
+		const handle = getByRole("separator");
+		expect(handle.getAttribute("aria-valuemin")).toBe(first ? "5" : "91");
+		expect(handle.getAttribute("aria-valuemax")).toBe(first ? "9" : "95");
+		await fireEvent.keyDown(handle, { key: first ? "Home" : "End" });
+		expect(handle.getAttribute("aria-valuenow")).toBe(first ? "5" : "95");
+
+		await resizeGroup(2000);
+		expect(handle.getAttribute("aria-valuemin")).toBe(first ? "2" : "96");
+		expect(handle.getAttribute("aria-valuemax")).toBe(first ? "4" : "98");
+		expect(handle.getAttribute("aria-valuenow")).toBe(first ? "2" : "98");
+	}
+);
+
+it("uses zero for an omitted collapsed size in a percentage group", () => {
+	const { getByRole } = render(PaneGroupTest, {
+		group: { direction: "horizontal" },
+		first: { collapsible: true, defaultSize: 30, minSize: 20 },
+	});
+	expect(getByRole("separator").getAttribute("aria-valuemin")).toBe("0");
+});
+
+it.each(["first", "second"])(
 	"keeps separator bounds valid when the %s pane's minimum exceeds its maximum",
 	async (side) => {
 		const panel = { defaultSize: 35, minSize: "400px", maxSize: 55 } satisfies PaneProps;
